@@ -1,0 +1,79 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+model Unit {
+  id    String  @id @default(uuid())
+  name  String
+  address String?
+  phone String?
+  users User[]
+  patients Patient[]
+  sessions Session[]
+}
+model User {
+  id       String @id @default(uuid())
+  name     String
+  email    String @unique
+  password String
+  role     Role
+  unit     Unit?  @relation(fields: [unitId], references: [id])
+  unitId   String?
+}
+enum Role { ADMIN MANAGER STAFF }
+model Patient {
+  id         String @id @default(uuid())
+  name       String
+  birth      DateTime?
+  cpf        String?
+  phone      String?
+  email      String?
+  address    String?
+  skinType   String?
+  allergies  String?
+  medications String?
+  notes      String?
+  unit       Unit? @relation(fields: [unitId], references: [id])
+  unitId     String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  sessions   Session[]
+  consents   Consent[]
+  images     PatientImage[]
+}
+model Session {
+  id         String @id @default(uuid())
+  patient    Patient @relation(fields: [patientId], references: [id])
+  patientId  String
+  unit       Unit? @relation(fields: [unitId], references: [id])
+  unitId     String?
+  user       User? @relation(fields: [userId], references: [id])
+  userId     String?
+  treatment  String
+  date       DateTime
+  duration   Int?
+  price      Decimal @db.Decimal(10,2)
+  notes      String?
+  createdAt  DateTime @default(now())
+}
+model Consent {
+  id         String @id @default(uuid())
+  patient    Patient @relation(fields: [patientId], references: [id])
+  patientId  String
+  type       String
+  accepted   Boolean
+  acceptedAt DateTime?
+}
+model PatientImage {
+  id        String @id @default(uuid())
+  patient   Patient @relation(fields: [patientId], references: [id])
+  patientId String
+  session   Session? @relation(fields: [sessionId], references: [id])
+  sessionId String?
+  url       String
+  kind      String
+  uploadedAt DateTime @default(now())
+}
